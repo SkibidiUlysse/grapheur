@@ -1,62 +1,106 @@
-# ✦ Grapheur
+<p align="center">
+  <h1 align="center">✦ Grapheur</h1>
+  <p align="center"><strong>A sleek, interactive math function plotter — zero dependencies, one file, infinite curves.</strong></p>
+</p>
 
-**Un traceur de courbes mathematiques interactif, elegant et zero-dependance.**
+<p align="center">
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" />
+  <img src="https://img.shields.io/badge/Canvas_API-FF6F00?style=for-the-badge&logo=html5&logoColor=white" />
+  <img src="https://img.shields.io/badge/Dependencies-0-00C853?style=for-the-badge" />
+</p>
 
-> Tapez une fonction, voyez-la prendre vie. C'est aussi simple que ca.
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
-![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-
----
-
-## Fonctionnalites
-
-- **Parseur d'expressions robuste** — supporte la notation mathematique naturelle : `2x+1`, `3cos(2x)`, `sinx`, `x^2`, `ln(x)`, `sqrt(x)`...
-- **Multiplication implicite** — `2x`, `3sin(x)`, `x(x+1)` fonctionnent directement
-- **6 themes visuels** — Sombre, Clair, Ocean, Foret, Rose, et un theme **Hatsune Miku** avec chibi en fond
-- **Mode RGB** — animation de couleurs arc-en-ciel sur les courbes et la grille
-- **Zoom & Pan** — molette, clic-glisser, ou boutons +/- pour trackpad
-- **Fonctions multiples** — superposez autant de courbes que vous voulez
-- **Un seul fichier** — `index.html`, rien a installer, rien a build
-
-## Utilisation
-
-```
-Ouvrez index.html dans votre navigateur. C'est tout.
-```
-
-Ou deployez sur GitHub Pages pour un acces en ligne.
-
-### Expressions supportees
-
-| Syntaxe | Resultat |
-|---------|----------|
-| `x^2` | x au carre |
-| `2x+1` | droite |
-| `sin(x)` ou `sinx` | sinus |
-| `3cos(2x)` | cosinus avec amplitude et frequence |
-| `sqrt(x)` | racine carree |
-| `ln(x)` | logarithme naturel |
-| `abs(x)` | valeur absolue |
-| `e^x` | exponentielle |
-
-## Themes
-
-| Sombre | Ocean | Miku |
-|--------|-------|------|
-| Theme par defaut, sombre et sobre | Bleu profond, ambiance marine | Bleu nuit avec accents teal/rose + chibi Miku en watermark |
-
-## Stack technique
-
-Pur **HTML5 Canvas** + **JavaScript vanilla**. Pas de framework, pas de librairie, pas de bundler. Un fichier, ~850 lignes, qui fait tout :
-
-- Parsing d'expressions mathematiques avec gestion des precedences
-- Rendu canvas haute resolution (DPI-aware)
-- Systeme de themes via CSS custom properties
-- Detection de discontinuites (asymptotes de `tan(x)` par ex.)
+<p align="center"><em>Type a function. Watch it come alive. That's it.</em></p>
 
 ---
 
-*Fait avec du code et du cafe.*
+## How It Works
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  User Input         "3cos(2x) + sin(x)"                     │
+│       │                                                      │
+│       ▼                                                      │
+│  ┌─────────────┐    ┌──────────────────┐    ┌────────────┐  │
+│  │  Expression  │───▶│  Implicit Mult   │───▶│  JS Code   │  │
+│  │   Tokenizer  │    │  & Function      │    │  Generator │  │
+│  │             │    │  Recognition     │    │            │  │
+│  └─────────────┘    └──────────────────┘    └─────┬──────┘  │
+│                                                    │         │
+│       ┌────────────────────────────────────────────┘         │
+│       ▼                                                      │
+│  ┌─────────────┐    ┌──────────────────┐    ┌────────────┐  │
+│  │  Pixel-by-  │───▶│  Discontinuity   │───▶│  Canvas    │  │
+│  │  pixel eval │    │  Detection       │    │  Renderer  │  │
+│  └─────────────┘    └──────────────────┘    └────────────┘  │
+└──────────────────────────────────────────────────────────────┘
+```
+
+## Features
+
+| Feature | Description |
+|---------|-------------|
+| **Smart Parser** | Handles natural math notation — `2x`, `3cos(2x)`, `sinx`, `x^2`, `ln(x)`, implicit multiplication |
+| **6 Themes** | Dark, Light, Ocean, Forest, Rose, and a **Hatsune Miku** theme with chibi watermark |
+| **RGB Mode** | Rainbow color animation cycling across all curves and grid |
+| **Zoom & Pan** | Scroll wheel, click-drag, or dedicated +/- buttons (trackpad-friendly) |
+| **Multi-curve** | Stack unlimited functions with automatic color assignment |
+| **Single File** | One `index.html` — no build step, no install, no server |
+| **HiDPI Ready** | Crisp rendering on Retina/4K displays via devicePixelRatio scaling |
+
+## Supported Expressions
+
+```
+x^2          →  parabola
+2x + 1       →  linear
+sin(x)       →  sine wave
+3cos(2x)     →  cosine with amplitude & frequency
+sqrt(x)      →  square root
+ln(x)        →  natural logarithm
+abs(x)       →  absolute value
+e^x          →  exponential
+tan(x)       →  tangent (asymptotes auto-detected)
+asin(x)      →  arc sine
+sinh(x)      →  hyperbolic sine
+floor(x)     →  floor function
+```
+
+## Quick Start
+
+```bash
+# Option 1 — Just open it
+open index.html
+
+# Option 2 — Deploy on GitHub Pages
+# Settings → Pages → Source: main branch → Save
+# Live at: https://skibidiulysse.github.io/grapheur
+```
+
+## Architecture
+
+```
+index.html (single file, ~850 LOC)
+├── CSS: Theme system via custom properties (6 palettes)
+├── HTML: Header bar, canvas, sidebar panel
+└── JS:
+    ├── parseExpression()    — tokenizer + implicit mult + Math.* mapping
+    ├── drawGrid()           — adaptive grid, axes, labels, arrows
+    ├── drawCurve()          — pixel-walk renderer with discontinuity detection
+    ├── drawMikuBackground() — chibi Miku watermark (canvas primitives)
+    └── Event handlers       — zoom, pan, resize, theme switching
+```
+
+## Roadmap
+
+- [ ] **Derivative overlay** — toggle `f'(x)` display alongside `f(x)`
+- [ ] **Integral shading** — shade area under curve between bounds
+- [ ] **Point tracing** — hover a curve to see exact `(x, y)` coordinates
+- [ ] **Export to PNG/SVG** — one-click graph export
+- [ ] **Parametric curves** — support `x(t), y(t)` plotting
+- [ ] **Polar coordinates** — `r(θ)` mode
+- [ ] **Share via URL** — encode functions in URL parameters
+- [ ] **GitHub Pages deployment** — live demo link
+
+---
+
+<p align="center"><em>Built with vanilla code and zero compromises.</em></p>
