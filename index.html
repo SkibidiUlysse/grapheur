@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grapheur - Traceur de courbes</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Consolas, monospace;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    transition: background 0.4s, color 0.4s;
+  }
+
+  /* ── Theme variables ── */
+  body.theme-sombre {
+    --bg: #0a0a1a; --header-bg: #12122a; --border: #2a2a4a;
+    --input-bg: #1a1a3a; --input-border: #3a3a6a; --input-text: #f0f0f0;
+    --text: #e0e0e0; --text-muted: #555580; --accent: #8888cc; --accent2: #cc88cc;
+    --sidebar-bg: #12122a; --fn-bg: #1a1a3a; --fn-hover: #222250;
+    --grid: #1a1a3a; --axis: #4a4a7a; --label: #5a5a8a;
+    --canvas-bg: #0a0a1a; --coords-bg: #12122acc;
+    --btn-add-bg: #4a4aaa; --btn-add-hover: #5a5acc;
+    --btn-clear-bg: #aa4a4a; --btn-clear-hover: #cc5a5a;
+  }
+  body.theme-clair {
+    --bg: #f0f0f5; --header-bg: #ffffff; --border: #d0d0e0;
+    --input-bg: #ffffff; --input-border: #b0b0cc; --input-text: #222;
+    --text: #222233; --text-muted: #888899; --accent: #5555aa; --accent2: #aa55aa;
+    --sidebar-bg: #f8f8fc; --fn-bg: #eeeef5; --fn-hover: #e0e0f0;
+    --grid: #e0e0ee; --axis: #666688; --label: #555577;
+    --canvas-bg: #f5f5fa; --coords-bg: #ffffffcc;
+    --btn-add-bg: #5555bb; --btn-add-hover: #6666cc;
+    --btn-clear-bg: #cc5555; --btn-clear-hover: #dd6666;
+  }
+  body.theme-ocean {
+    --bg: #0a1628; --header-bg: #0d1f3c; --border: #1a3355;
+    --input-bg: #112244; --input-border: #2a4477; --input-text: #c8ddf0;
+    --text: #c8ddf0; --text-muted: #4477aa; --accent: #44aadd; --accent2: #66ccff;
+    --sidebar-bg: #0d1f3c; --fn-bg: #112244; --fn-hover: #1a3366;
+    --grid: #112244; --axis: #3388bb; --label: #4499cc;
+    --canvas-bg: #0a1628; --coords-bg: #0d1f3ccc;
+    --btn-add-bg: #2277aa; --btn-add-hover: #33aadd;
+    --btn-clear-bg: #aa4455; --btn-clear-hover: #cc5566;
+  }
+  body.theme-foret {
+    --bg: #0a1a0e; --header-bg: #0f2614; --border: #1a3d22;
+    --input-bg: #122e18; --input-border: #2a5533; --input-text: #c8f0cc;
+    --text: #c8f0cc; --text-muted: #447755; --accent: #44bb66; --accent2: #88dd66;
+    --sidebar-bg: #0f2614; --fn-bg: #122e18; --fn-hover: #1a4422;
+    --grid: #122e18; --axis: #33aa55; --label: #44bb66;
+    --canvas-bg: #0a1a0e; --coords-bg: #0f2614cc;
+    --btn-add-bg: #338844; --btn-add-hover: #44aa55;
+    --btn-clear-bg: #aa5533; --btn-clear-hover: #cc6644;
+  }
+  body.theme-rose {
+    --bg: #1a0a1a; --header-bg: #2a1228; --border: #4a2a4a;
+    --input-bg: #3a1a3a; --input-border: #6a3a6a; --input-text: #f0c8f0;
+    --text: #f0c8f0; --text-muted: #885588; --accent: #dd66cc; --accent2: #ff88dd;
+    --sidebar-bg: #2a1228; --fn-bg: #3a1a3a; --fn-hover: #4a2250;
+    --grid: #2a1a2a; --axis: #bb44aa; --label: #cc66bb;
+    --canvas-bg: #1a0a1a; --coords-bg: #2a1228cc;
+    --btn-add-bg: #aa44aa; --btn-add-hover: #cc55cc;
+    --btn-clear-bg: #aa4444; --btn-clear-hover: #cc5555;
+  }
+  body.theme-miku {
+    --bg: #0D1B2A; --header-bg: #132238; --border: #1E3A5F;
+    --input-bg: #162D4A; --input-border: #39C5BB66; --input-text: #B8E8E0;
+    --text: #C8E6E0; --text-muted: #39C5BB88; --accent: #39C5BB; --accent2: #FF6B9D;
+    --sidebar-bg: #132238; --fn-bg: #162D4A; --fn-hover: #1E3A5F;
+    --grid: #1A2F4A; --axis: #39C5BB; --label: #4DD8CE;
+    --canvas-bg: #0B1928; --coords-bg: #132238dd;
+    --btn-add-bg: #39C5BB; --btn-add-hover: #4DD8CE;
+    --btn-clear-bg: #FF6B9D; --btn-clear-hover: #FF85B1;
+  }
+  body.theme-miku { font-family: 'Comic Sans MS', 'Trebuchet MS', cursive, sans-serif; }
+  body.theme-miku header { border-bottom: 2px dashed #39C5BB; box-shadow: 0 3px 20px #39C5BB33; }
+  body.theme-miku .btn { border-radius: 20px; letter-spacing: 0.5px; }
+  body.theme-miku #fnInput { border-radius: 20px; font-family: 'Comic Sans MS', cursive; }
+  body.theme-miku .fn-item { border-radius: 12px; }
+  body.theme-miku #themeSelect { border-radius: 15px; }
+  body.theme-miku aside h2 { text-transform: none; letter-spacing: 0; }
+  body.theme-miku #errorToast { background: #FF6B9D; border-radius: 20px; }
+  body.theme-miku #coords, body.theme-miku #help { border-radius: 15px; }
+  body.theme-miku .rgb-toggle { border-radius: 20px; }
+
+  body { background: var(--bg); color: var(--text); }
+
+  /* ── Header ── */
+  header {
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+
+  header h1 { font-size: 1.1em; color: var(--accent); margin-right: 6px; white-space: nowrap; }
+  header h1 span { color: var(--accent2); }
+
+  #fnInput {
+    flex: 1; min-width: 180px; padding: 7px 12px;
+    background: var(--input-bg); border: 1px solid var(--input-border);
+    border-radius: 6px; color: var(--input-text); font-size: 0.95em;
+    font-family: 'Consolas', 'Courier New', monospace; outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  #fnInput:focus { border-color: var(--accent); }
+  #fnInput::placeholder { color: var(--text-muted); }
+
+  .btn {
+    padding: 7px 14px; border: none; border-radius: 6px;
+    font-size: 0.85em; cursor: pointer; font-weight: 600;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-add { background: var(--btn-add-bg); color: #fff; }
+  .btn-add:hover { background: var(--btn-add-hover); }
+  .btn-clear { background: var(--btn-clear-bg); color: #fff; }
+  .btn-clear:hover { background: var(--btn-clear-hover); }
+
+  /* ── Theme selector ── */
+  #themeSelect {
+    padding: 7px 8px; border-radius: 6px; font-size: 0.85em;
+    background: var(--input-bg); color: var(--input-text);
+    border: 1px solid var(--input-border); cursor: pointer; outline: none;
+  }
+
+  /* ── RGB Toggle ── */
+  .rgb-toggle {
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 5px 12px; border-radius: 6px;
+    background: var(--input-bg); border: 1px solid var(--input-border);
+    transition: all 0.3s;
+  }
+  .rgb-toggle.active { border-color: transparent; animation: rgbBorder 2s linear infinite; }
+
+  @keyframes rgbBorder {
+    0%   { border-color: #ff0000; box-shadow: 0 0 8px #ff000044; }
+    17%  { border-color: #ff8800; box-shadow: 0 0 8px #ff880044; }
+    33%  { border-color: #ffff00; box-shadow: 0 0 8px #ffff0044; }
+    50%  { border-color: #00ff00; box-shadow: 0 0 8px #00ff0044; }
+    67%  { border-color: #0088ff; box-shadow: 0 0 8px #0088ff44; }
+    83%  { border-color: #8800ff; box-shadow: 0 0 8px #8800ff44; }
+    100% { border-color: #ff0000; box-shadow: 0 0 8px #ff000044; }
+  }
+
+  .rgb-toggle .label { font-size: 0.8em; font-weight: 600; }
+  .rgb-toggle .switch {
+    width: 36px; height: 20px; background: var(--border);
+    border-radius: 10px; position: relative; transition: background 0.3s;
+  }
+  .rgb-toggle.active .switch {
+    background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #0088ff, #8800ff);
+  }
+  .rgb-toggle .switch::after {
+    content: ''; position: absolute; width: 16px; height: 16px;
+    background: #ddd; border-radius: 50%; top: 2px; left: 2px; transition: left 0.3s;
+  }
+  .rgb-toggle.active .switch::after { left: 18px; }
+
+  /* ── Main area ── */
+  .main-area { flex: 1; display: flex; overflow: hidden; }
+  canvas { flex: 1; display: block; cursor: crosshair; }
+
+  /* ── Sidebar ── */
+  aside {
+    width: 220px; background: var(--sidebar-bg); border-left: 1px solid var(--border);
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+  }
+  aside h2 {
+    font-size: 0.8em; color: var(--accent); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .fn-item {
+    display: flex; align-items: center; gap: 6px; padding: 7px 8px;
+    background: var(--fn-bg); border-radius: 5px; border-left: 3px solid;
+    font-family: 'Consolas', monospace; font-size: 0.8em; transition: background 0.2s;
+  }
+  .fn-item:hover { background: var(--fn-hover); }
+  .fn-item .expr { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fn-item .remove {
+    background: none; border: none; color: var(--btn-clear-bg);
+    font-size: 1.1em; cursor: pointer; padding: 0 3px; line-height: 1;
+  }
+  .fn-item .remove:hover { color: #ff6666; }
+  .empty-msg { color: var(--text-muted); font-size: 0.75em; font-style: italic; text-align: center; margin-top: 16px; }
+
+  /* ── Error toast ── */
+  #errorToast {
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+    background: #cc3333; color: #fff; padding: 8px 20px; border-radius: 6px;
+    font-size: 0.85em; z-index: 100; opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; font-family: Consolas, monospace;
+  }
+  #errorToast.show { opacity: 1; }
+
+  /* ── Coords & Help ── */
+  #coords {
+    position: fixed; bottom: 8px; left: 8px; background: var(--coords-bg);
+    padding: 4px 10px; border-radius: 4px; font-family: 'Consolas', monospace;
+    font-size: 0.75em; color: var(--label); pointer-events: none; z-index: 5;
+  }
+  #help {
+    position: fixed; bottom: 8px; right: 240px; background: var(--coords-bg);
+    padding: 4px 10px; border-radius: 4px; font-size: 0.7em;
+    color: var(--text-muted); pointer-events: none; z-index: 5;
+  }
+
+  /* ── Zoom controls ── */
+  #zoomControls {
+    position: fixed; top: 62px; right: 228px;
+    display: flex; flex-direction: column; gap: 4px; z-index: 10;
+  }
+  .btn-zoom {
+    width: 32px; height: 32px; border: 1px solid var(--border);
+    background: var(--header-bg); color: var(--text); font-size: 1.2em;
+    border-radius: 6px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: all 0.2s; line-height: 1; padding: 0;
+    opacity: 0.7;
+  }
+  .btn-zoom:hover { background: var(--fn-hover); border-color: var(--accent); opacity: 1; }
+</style>
+</head>
+<body class="theme-sombre">
+
+<header>
+  <h1>f(<span>x</span>)</h1>
+  <input type="text" id="fnInput" placeholder="x^2, 2x+1, sin(x), tanx, 3cos(2x)..." autocomplete="off" spellcheck="false">
+  <button class="btn btn-add" id="btnAdd">Ajouter</button>
+  <button class="btn btn-clear" id="btnClear">Effacer tout</button>
+  <select id="themeSelect">
+    <option value="sombre">Sombre</option>
+    <option value="clair">Clair</option>
+    <option value="ocean">Ocean</option>
+    <option value="foret">Foret</option>
+    <option value="rose">Rose</option>
+    <option value="miku">♪ Miku ♪</option>
+  </select>
+  <div class="rgb-toggle" id="rgbToggle">
+    <span class="label">RGB</span>
+    <div class="switch"></div>
+  </div>
+</header>
+
+<div class="main-area">
+  <canvas id="graph"></canvas>
+  <aside id="sidebar">
+    <h2>Fonctions</h2>
+    <div id="fnList"></div>
+  </aside>
+</div>
+
+<div id="zoomControls">
+  <button class="btn-zoom" id="btnZoomIn" title="Zoom +">+</button>
+  <button class="btn-zoom" id="btnZoomOut" title="Zoom −">&minus;</button>
+</div>
+<div id="errorToast"></div>
+<div id="coords">x: 0.00 &nbsp; y: 0.00</div>
+<div id="help">Molette: zoom | Clic-glisser: deplacer | Entree: ajouter</div>
+
+<script>
+// ── State ──
+const COLORS = [
+  '#ff6b6b', '#4ecdc4', '#ffe66d', '#a29bfe',
+  '#fd79a8', '#00cec9', '#fab1a0', '#81ecec',
+  '#ff7675', '#74b9ff', '#55efc4', '#ffeaa7',
+];
+
+let functions = [];
+let colorIdx = 0;
+let view = { xMin: -10, xMax: 10, yMin: -7, yMax: 7 };
+let rgbMode = false;
+let rgbHue = 0;
+let animId = null;
+let isPanning = false;
+let panStart = { x: 0, y: 0 };
+let panViewStart = { xMin: 0, xMax: 0, yMin: 0, yMax: 0 };
+let currentTheme = 'sombre';
+
+const canvas = document.getElementById('graph');
+const ctx = canvas.getContext('2d');
+const fnInput = document.getElementById('fnInput');
+const fnList = document.getElementById('fnList');
+const coordsDiv = document.getElementById('coords');
+const errorToast = document.getElementById('errorToast');
+
+// ── Robust expression parser ──
+const MATH_FNS = [
+  'sinh','cosh','tanh','asin','acos','atan2','atan',
+  'log10','log2','sqrt','cbrt','sign','ceil','floor','round',
+  'sin','cos','tan','abs','log','exp'
+];
+// Sorted longest first so we match asin before sin, etc.
+const SORTED_FNS = [...MATH_FNS].sort((a, b) => b.length - a.length);
+
+function parseExpression(expr) {
+  let js = expr.trim().toLowerCase();
+
+  // Replace ^ with **
+  js = js.replace(/\^/g, '**');
+
+  // ln → log
+  js = js.replace(/\bln\b/g, 'log');
+
+  // Step 1: Protect function names with placeholders
+  const phMap = {};
+  SORTED_FNS.forEach((f, i) => {
+    const ph = `@F${i}@`;
+    phMap[ph] = f;
+    js = js.replace(new RegExp('(?<![a-zA-Z])' + f + '(?=\\(|x\\b|[^a-zA-Z]|$)', 'g'), ph);
+  });
+
+  // Step 2: Protect constants
+  js = js.replace(/\bpi\b/g, '@PI@');
+  // e as constant: standalone e not part of a word
+  js = js.replace(/(?<![a-z0-9@])e(?![a-z0-9@])/g, '@E@');
+
+  // Step 3: Implicit multiplication
+  // number before x: 2x → 2*x
+  js = js.replace(/(\d)(x\b)/g, '$1*$2');
+  // number before placeholder: 2sin → 2*sin
+  js = js.replace(/(\d)(?=@[A-Z])/g, '$1*');
+  // number before (: 2( → 2*(
+  js = js.replace(/(\d)\(/g, '$1*(');
+  // ) before number: )2 → )*2
+  js = js.replace(/\)(\d)/g, ')*$1');
+  // ) before x: )x → )*x
+  js = js.replace(/\)(x\b)/g, ')*$1');
+  // ) before placeholder: )sin → )*sin
+  js = js.replace(/\)(@)/g, ')*@');
+  // ) before (: )( → )*(
+  js = js.replace(/\)\(/g, ')*(');
+  // x before (: x( → x*(
+  js = js.replace(/\bx\(/g, 'x*(');
+  // x before placeholder: xsin → x*sin
+  js = js.replace(/\bx(@)/g, 'x*$1');
+  // placeholder/constant before x: pi*x, sin(x)*x — handled via ) rules
+  // @PI@ or @E@ before x
+  js = js.replace(/(@(?:PI|E)@)(x\b)/g, '$1*$2');
+  // @PI@ or @E@ before (
+  js = js.replace(/(@(?:PI|E)@)\(/g, '$1*(');
+  // x before constant
+  js = js.replace(/\bx(@(?:PI|E)@)/g, 'x*$1');
+
+  // Step 4: Function placeholders without parentheses: sinx → sin(x)
+  // If a function placeholder is followed by x (not by @( ), wrap x in parens
+  for (const [ph] of Object.entries(phMap)) {
+    const escaped = ph.replace(/@/g, '@');
+    // fn followed directly by x (with optional *): @F0@*x → @F0@(x) — but only if no ( follows fn
+    const re = new RegExp(escaped.replace(/\$/g, '\\$') + '\\*?(x\\b)(?!\\s*[*(])', 'g');
+    js = js.replace(re, ph + '($1)');
+  }
+
+  // Step 5: Restore function placeholders → Math.fn(
+  for (const [ph, f] of Object.entries(phMap)) {
+    js = js.replaceAll(ph, 'Math.' + f);
+  }
+
+  // Step 6: Restore constants
+  js = js.replaceAll('@PI@', 'Math.PI');
+  js = js.replaceAll('@E@', 'Math.E');
+
+  return js;
+}
+
+function createFunction(expr) {
+  const jsExpr = parseExpression(expr);
+  const fn = new Function('x', '"use strict"; return ' + jsExpr);
+  // Test at a few points to catch syntax errors
+  const t0 = fn(0), t1 = fn(1), tm = fn(-1);
+  // At least one must return a finite number (tan(0)=0 is fine, but all NaN = bad)
+  if (!isFinite(t0) && !isFinite(t1) && !isFinite(tm)) {
+    // Try more points
+    const t2 = fn(0.5), t3 = fn(2);
+    if (!isFinite(t2) && !isFinite(t3)) throw new Error('Non-finite');
+  }
+  return { expr, jsExpr, fn };
+}
+
+// ── Error display ──
+let errorTimeout;
+function showError(msg) {
+  errorToast.textContent = msg;
+  errorToast.classList.add('show');
+  clearTimeout(errorTimeout);
+  errorTimeout = setTimeout(() => errorToast.classList.remove('show'), 2500);
+}
+
+// ── Add / Remove ──
+function addFunction(expr) {
+  if (!expr.trim()) return;
+  try {
+    const parsed = createFunction(expr);
+    const color = COLORS[colorIdx % COLORS.length];
+    colorIdx++;
+    functions.push({ ...parsed, color });
+    updateFnList();
+    drawAll();
+    fnInput.value = '';
+    fnInput.focus();
+  } catch (e) {
+    showError(currentTheme === 'miku'
+      ? 'Oups~ "' + expr + '" \u2661 verifie la syntaxe~'
+      : 'Erreur : "' + expr + '" \u2192 verifiez la syntaxe');
+    fnInput.style.borderColor = '#ff4444';
+    setTimeout(() => { fnInput.style.borderColor = ''; }, 800);
+  }
+}
+
+function removeFunction(idx) {
+  functions.splice(idx, 1);
+  updateFnList();
+  drawAll();
+}
+
+function clearAll() {
+  functions = [];
+  colorIdx = 0;
+  updateFnList();
+  drawAll();
+}
+
+function updateFnList() {
+  if (functions.length === 0) {
+    fnList.innerHTML = currentTheme === 'miku'
+      ? '<div class="empty-msg">Pas encore de fonctions~ \u266A<br>Tape une expression et clique Ajouter \u2661</div>'
+      : '<div class="empty-msg">Aucune fonction.<br>Tapez une expression et cliquez Ajouter.</div>';
+    return;
+  }
+  fnList.innerHTML = functions.map((f, i) => `
+    <div class="fn-item" style="border-left-color: ${f.color}">
+      <span class="expr" title="f(x) = ${f.expr}&#10;→ ${f.jsExpr}">f(x) = ${f.expr}</span>
+      <button class="remove" onclick="removeFunction(${i})">&times;</button>
+    </div>
+  `).join('');
+}
+
+// ── Coordinate transforms ──
+function xToCanvas(x) {
+  const w = canvas._logicalWidth || canvas.width;
+  return (x - view.xMin) / (view.xMax - view.xMin) * w;
+}
+function yToCanvas(y) {
+  const h = canvas._logicalHeight || canvas.height;
+  return (1 - (y - view.yMin) / (view.yMax - view.yMin)) * h;
+}
+function canvasToX(cx) {
+  const w = canvas._logicalWidth || canvas.width;
+  return view.xMin + cx / w * (view.xMax - view.xMin);
+}
+function canvasToY(cy) {
+  const h = canvas._logicalHeight || canvas.height;
+  return view.yMax - cy / h * (view.yMax - view.yMin);
+}
+
+// ── Grid drawing ──
+function niceStep(range) {
+  const rough = range / 10;
+  const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+  const frac = rough / pow10;
+  if (frac <= 1) return pow10;
+  if (frac <= 2) return 2 * pow10;
+  if (frac <= 5) return 5 * pow10;
+  return 10 * pow10;
+}
+
+function getThemeColors() {
+  const s = getComputedStyle(document.body);
+  return {
+    canvasBg: s.getPropertyValue('--canvas-bg').trim(),
+    grid: s.getPropertyValue('--grid').trim(),
+    axis: s.getPropertyValue('--axis').trim(),
+    label: s.getPropertyValue('--label').trim(),
+  };
+}
+
+function drawMikuBackground() {
+  if (currentTheme !== 'miku') return;
+  const w = canvas._logicalWidth || canvas.width;
+  const h = canvas._logicalHeight || canvas.height;
+  const s = Math.min(w, h) / 300;
+  const cx = xToCanvas(0);
+  const cy = yToCanvas(0);
+  const teal = '#39C5BB';
+  const skin = '#FFE0C8';
+  const pink = '#FF6B9D';
+
+  ctx.save();
+  ctx.globalAlpha = 0.11;
+
+  // ── Twintails ──
+  ctx.fillStyle = teal;
+  ctx.beginPath();
+  ctx.moveTo(cx - 25*s, cy - 10*s);
+  ctx.bezierCurveTo(cx - 55*s, cy + 20*s, cx - 60*s, cy + 80*s, cx - 38*s, cy + 130*s);
+  ctx.bezierCurveTo(cx - 30*s, cy + 140*s, cx - 22*s, cy + 130*s, cx - 28*s, cy + 110*s);
+  ctx.bezierCurveTo(cx - 35*s, cy + 70*s, cx - 25*s, cy + 15*s, cx - 18*s, cy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx + 25*s, cy - 10*s);
+  ctx.bezierCurveTo(cx + 55*s, cy + 20*s, cx + 60*s, cy + 80*s, cx + 38*s, cy + 130*s);
+  ctx.bezierCurveTo(cx + 30*s, cy + 140*s, cx + 22*s, cy + 130*s, cx + 28*s, cy + 110*s);
+  ctx.bezierCurveTo(cx + 35*s, cy + 70*s, cx + 25*s, cy + 15*s, cx + 18*s, cy);
+  ctx.closePath();
+  ctx.fill();
+
+  // ── Hair dome ──
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 20*s, 28*s, 30*s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ── Face ──
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - 10*s, 22*s, 24*s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ── Bangs ──
+  ctx.fillStyle = teal;
+  ctx.beginPath();
+  ctx.moveTo(cx - 24*s, cy - 22*s);
+  ctx.quadraticCurveTo(cx - 15*s, cy - 5*s, cx - 10*s, cy - 8*s);
+  ctx.quadraticCurveTo(cx - 4*s, cy, cx, cy - 10*s);
+  ctx.quadraticCurveTo(cx + 4*s, cy, cx + 10*s, cy - 8*s);
+  ctx.quadraticCurveTo(cx + 15*s, cy - 5*s, cx + 24*s, cy - 22*s);
+  ctx.quadraticCurveTo(cx, cy - 50*s, cx - 24*s, cy - 22*s);
+  ctx.fill();
+
+  // ── Eyes ──
+  ctx.fillStyle = teal;
+  ctx.beginPath();
+  ctx.ellipse(cx - 9*s, cy - 14*s, 5*s, 7*s, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + 9*s, cy - 14*s, 5*s, 7*s, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.globalAlpha = 0.18;
+  ctx.beginPath(); ctx.arc(cx - 7*s, cy - 16*s, 2.2*s, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 11*s, cy - 16*s, 2.2*s, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.11;
+
+  // ── Blush ──
+  ctx.fillStyle = pink;
+  ctx.globalAlpha = 0.07;
+  ctx.beginPath(); ctx.ellipse(cx - 14*s, cy - 6*s, 5*s, 3*s, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + 14*s, cy - 6*s, 5*s, 3*s, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.11;
+
+  // ── Smile ──
+  ctx.strokeStyle = pink;
+  ctx.lineWidth = 1.5 * s;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 2*s, 5*s, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+
+  // ── Body (dress) ──
+  ctx.fillStyle = '#3A3A3A';
+  ctx.beginPath();
+  ctx.moveTo(cx - 16*s, cy + 12*s);
+  ctx.quadraticCurveTo(cx - 24*s, cy + 55*s, cx - 25*s, cy + 65*s);
+  ctx.lineTo(cx + 25*s, cy + 65*s);
+  ctx.quadraticCurveTo(cx + 24*s, cy + 55*s, cx + 16*s, cy + 12*s);
+  ctx.closePath();
+  ctx.fill();
+
+  // ── Tie ──
+  ctx.fillStyle = teal;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 14*s); ctx.lineTo(cx - 5*s, cy + 28*s);
+  ctx.lineTo(cx, cy + 42*s); ctx.lineTo(cx + 5*s, cy + 28*s);
+  ctx.closePath();
+  ctx.fill();
+
+  // ── Hair clips ──
+  ctx.fillStyle = '#FF3333';
+  ctx.fillRect(cx - 28*s, cy - 26*s, 6*s, 6*s);
+  ctx.fillRect(cx + 22*s, cy - 26*s, 6*s, 6*s);
+
+  // ── Headset ──
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 2.5 * s;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 28*s, 26*s, 1.15 * Math.PI, 1.85 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#555';
+  ctx.beginPath(); ctx.arc(cx - 25*s, cy - 16*s, 5*s, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 25*s, cy - 16*s, 5*s, 0, Math.PI * 2); ctx.fill();
+
+  // ── Decorations (notes, stars, flowers) ──
+  ctx.globalAlpha = 0.09;
+  ctx.font = (14 * s) + 'px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const syms = ['\u266A','\u266B','\u273F','\u2605','\u2661','\u266A','\u273F','\u2605','\u266B','\u2661','\u266A','\u273F'];
+  for (let i = 0; i < syms.length; i++) {
+    const angle = (i / syms.length) * Math.PI * 2 - Math.PI / 2;
+    const dist = 90 * s + (i % 3) * 25 * s;
+    ctx.fillStyle = i % 2 === 0 ? teal : pink;
+    ctx.fillText(syms[i], cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist);
+  }
+
+  ctx.restore();
+}
+
+function drawGrid() {
+  const w = canvas._logicalWidth || canvas.width;
+  const h = canvas._logicalHeight || canvas.height;
+  const tc = getThemeColors();
+
+  ctx.fillStyle = tc.canvasBg;
+  ctx.fillRect(0, 0, w, h);
+
+  drawMikuBackground();
+
+  const xRange = view.xMax - view.xMin;
+  const yRange = view.yMax - view.yMin;
+  const step = niceStep(Math.max(xRange, yRange));
+
+  let gridColor = tc.grid;
+  let axisColor = tc.axis;
+  let labelColor = tc.label;
+
+  if (rgbMode) {
+    const hue = rgbHue % 360;
+    gridColor = `hsl(${hue}, 30%, 12%)`;
+    axisColor = `hsl(${hue}, 60%, 40%)`;
+    labelColor = `hsl(${hue}, 50%, 50%)`;
+  }
+
+  // Grid lines
+  ctx.strokeStyle = gridColor;
+  ctx.lineWidth = 1;
+  const xStart = Math.floor(view.xMin / step) * step;
+  const yStart = Math.floor(view.yMin / step) * step;
+
+  ctx.beginPath();
+  for (let x = xStart; x <= view.xMax; x += step) {
+    const cx = xToCanvas(x);
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+  }
+  for (let y = yStart; y <= view.yMax; y += step) {
+    const cy = yToCanvas(y);
+    ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+  }
+  ctx.stroke();
+
+  // Axes
+  ctx.strokeStyle = axisColor;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const yZero = yToCanvas(0);
+  if (yZero >= 0 && yZero <= h) { ctx.moveTo(0, yZero); ctx.lineTo(w, yZero); }
+  const xZero = xToCanvas(0);
+  if (xZero >= 0 && xZero <= w) { ctx.moveTo(xZero, 0); ctx.lineTo(xZero, h); }
+  ctx.stroke();
+
+  // Arrows
+  ctx.fillStyle = axisColor;
+  if (xZero >= 0 && xZero <= w) {
+    ctx.beginPath(); ctx.moveTo(xZero, 2); ctx.lineTo(xZero - 6, 14); ctx.lineTo(xZero + 6, 14); ctx.fill();
+  }
+  if (yZero >= 0 && yZero <= h) {
+    ctx.beginPath(); ctx.moveTo(w - 2, yZero); ctx.lineTo(w - 14, yZero - 6); ctx.lineTo(w - 14, yZero + 6); ctx.fill();
+  }
+
+  // Labels
+  ctx.fillStyle = labelColor;
+  ctx.font = '11px Consolas, monospace';
+  const decimals = step < 1 ? Math.ceil(-Math.log10(step)) + 1 : 0;
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let x = xStart; x <= view.xMax; x += step) {
+    if (Math.abs(x) < step * 0.01) continue;
+    const cx = xToCanvas(x);
+    const lbl = parseFloat(x.toFixed(decimals));
+    ctx.fillText(lbl, cx, yZero >= 0 && yZero <= h ? yZero + 5 : h - 16);
+  }
+
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let y = yStart; y <= view.yMax; y += step) {
+    if (Math.abs(y) < step * 0.01) continue;
+    const cy = yToCanvas(y);
+    const lbl = parseFloat(y.toFixed(decimals));
+    ctx.fillText(lbl, xZero >= 0 && xZero <= w ? xZero - 6 : 34, cy);
+  }
+
+  if (xZero >= 0 && xZero <= w && yZero >= 0 && yZero <= h) {
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText('0', xZero - 6, yZero + 5);
+  }
+}
+
+// ── Draw function curve ──
+function drawCurve(fn, color, lineWidth) {
+  const w = canvas._logicalWidth || canvas.width;
+  const yRange = view.yMax - view.yMin;
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth || 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (rgbMode) { ctx.shadowColor = color; ctx.shadowBlur = 8; }
+  else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
+
+  ctx.beginPath();
+  let drawing = false;
+  let prevY = null;
+
+  for (let px = 0; px <= w; px++) {
+    const x = canvasToX(px);
+    let y;
+    try { y = fn(x); } catch { drawing = false; prevY = null; continue; }
+    if (!isFinite(y) || isNaN(y)) { drawing = false; prevY = null; continue; }
+
+    const cy = yToCanvas(y);
+
+    if (prevY !== null && Math.abs(y - prevY) > yRange * 2) { drawing = false; }
+    if (!drawing) { ctx.moveTo(px, cy); drawing = true; }
+    else { ctx.lineTo(px, cy); }
+    prevY = y;
+  }
+
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+// ── Draw all ──
+function drawAll() {
+  resizeCanvas();
+  drawGrid();
+  if (rgbMode) {
+    functions.forEach((f, i) => {
+      const hue = (rgbHue + i * (360 / Math.max(functions.length, 1))) % 360;
+      drawCurve(f.fn, `hsl(${hue}, 100%, 60%)`, 3);
+    });
+  } else {
+    functions.forEach(f => drawCurve(f.fn, f.color));
+  }
+}
+
+// ── RGB animation ──
+function rgbLoop() {
+  if (!rgbMode) return;
+  rgbHue = (rgbHue + 0.8) % 360;
+  drawAll();
+  animId = requestAnimationFrame(rgbLoop);
+}
+
+function toggleRgb() {
+  rgbMode = !rgbMode;
+  document.getElementById('rgbToggle').classList.toggle('active', rgbMode);
+  if (rgbMode) rgbLoop();
+  else { if (animId) cancelAnimationFrame(animId); animId = null; drawAll(); }
+}
+
+// ── Theme ──
+function setTheme(name) {
+  document.body.className = 'theme-' + name;
+  currentTheme = name;
+  const m = name === 'miku';
+  document.querySelector('header h1').innerHTML = m ? '\u266A f(<span>x</span>) \u266A' : 'f(<span>x</span>)';
+  document.getElementById('btnAdd').textContent = m ? '\u2728 Ajouter \u2661' : 'Ajouter';
+  document.getElementById('btnClear').textContent = m ? '\uD83D\uDCAB Effacer ~' : 'Effacer tout';
+  document.querySelector('#sidebar h2').textContent = m ? '\u273F Fonctions \u266A' : 'Fonctions';
+  document.getElementById('help').textContent = m
+    ? '\uD83C\uDFB5 Molette: zoom ~ Glisser: bouger ~ Entree: go! \u2728'
+    : 'Molette: zoom | Clic-glisser: deplacer | Entree: ajouter';
+  document.getElementById('fnInput').placeholder = m
+    ? '\u2661 x^2, sin(x), cos(x)... \u2661'
+    : 'x^2, 2x+1, sin(x), tanx, 3cos(2x)...';
+  updateFnList();
+  if (!rgbMode) drawAll();
+}
+
+// ── Canvas resize ──
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const sidebar = document.getElementById('sidebar');
+  const sideW = sidebar.getBoundingClientRect().width;
+  const w = rect.width - sideW;
+  const h = rect.height;
+  if (canvas.width !== Math.floor(w * devicePixelRatio) || canvas.height !== Math.floor(h * devicePixelRatio)) {
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.width = Math.floor(w * devicePixelRatio);
+    canvas.height = Math.floor(h * devicePixelRatio);
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    canvas._logicalWidth = w;
+    canvas._logicalHeight = h;
+  }
+}
+
+// ── Mouse events ──
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const fx = canvasToX(mx), fy = canvasToY(my);
+  const factor = e.deltaY > 0 ? 1.15 : 1 / 1.15;
+  view.xMin = fx + (view.xMin - fx) * factor;
+  view.xMax = fx + (view.xMax - fx) * factor;
+  view.yMin = fy + (view.yMin - fy) * factor;
+  view.yMax = fy + (view.yMax - fy) * factor;
+  if (!rgbMode) drawAll();
+}, { passive: false });
+
+canvas.addEventListener('mousedown', e => {
+  isPanning = true;
+  panStart = { x: e.clientX, y: e.clientY };
+  panViewStart = { ...view };
+  canvas.style.cursor = 'grabbing';
+});
+
+window.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  if (mx >= 0 && my >= 0 && mx <= rect.width && my <= rect.height) {
+    coordsDiv.textContent = `x: ${canvasToX(mx).toFixed(2)}   y: ${canvasToY(my).toFixed(2)}`;
+  }
+  if (!isPanning) return;
+  const dx = e.clientX - panStart.x, dy = e.clientY - panStart.y;
+  const w = canvas._logicalWidth || canvas.width;
+  const h = canvas._logicalHeight || canvas.height;
+  const xRange = panViewStart.xMax - panViewStart.xMin;
+  const yRange = panViewStart.yMax - panViewStart.yMin;
+  view.xMin = panViewStart.xMin - dx / w * xRange;
+  view.xMax = panViewStart.xMax - dx / w * xRange;
+  view.yMin = panViewStart.yMin + dy / h * yRange;
+  view.yMax = panViewStart.yMax + dy / h * yRange;
+  if (!rgbMode) drawAll();
+});
+
+window.addEventListener('mouseup', () => { isPanning = false; canvas.style.cursor = 'crosshair'; });
+
+// ── Zoom buttons ──
+function zoomView(factor) {
+  const cx = (view.xMin + view.xMax) / 2;
+  const cy = (view.yMin + view.yMax) / 2;
+  view.xMin = cx + (view.xMin - cx) * factor;
+  view.xMax = cx + (view.xMax - cx) * factor;
+  view.yMin = cy + (view.yMin - cy) * factor;
+  view.yMax = cy + (view.yMax - cy) * factor;
+  if (!rgbMode) drawAll();
+}
+
+// ── Keyboard & Buttons ──
+fnInput.addEventListener('keydown', e => { if (e.key === 'Enter') addFunction(fnInput.value); });
+document.getElementById('btnAdd').addEventListener('click', () => addFunction(fnInput.value));
+document.getElementById('btnClear').addEventListener('click', clearAll);
+document.getElementById('rgbToggle').addEventListener('click', toggleRgb);
+document.getElementById('btnZoomIn').addEventListener('click', () => zoomView(1 / 1.3));
+document.getElementById('btnZoomOut').addEventListener('click', () => zoomView(1.3));
+document.getElementById('themeSelect').addEventListener('change', e => setTheme(e.target.value));
+
+window.addEventListener('resize', () => { if (!rgbMode) drawAll(); });
+
+// ── Init ──
+resizeCanvas();
+updateFnList();
+drawAll();
+fnInput.focus();
+</script>
+</body>
+</html>
